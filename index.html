@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ポモドーロタイマー | 25分集中タイマー</title>
+<style>body{font-family:sans-serif;text-align:center;padding:40px 16px;background:#111;color:#eee}h1{font-size:22px}#time{font-size:84px;font-variant-numeric:tabular-nums;margin:24px 0}button{font-size:18px;padding:10px 22px;margin:4px;border-radius:8px;border:0;cursor:pointer}#mode{font-size:20px;color:#8fd}</style></head>
+<body>
+<h1>ポモドーロタイマー</h1>
+<div id="mode">集中（25分）</div>
+<div id="time">25:00</div>
+<button id="start">開始</button><button id="pause">一時停止</button><button id="reset">リセット</button>
+<p>25分集中→5分休憩を自動で切り替えます。終了時に音で知らせます。インストール不要、ブラウザだけで動作します。</p>
+<script>
+let remain=25*60,focus=true,timer=null;
+const timeEl=document.getElementById('time'),modeEl=document.getElementById('mode');
+function render(){const m=String(Math.floor(remain/60)).padStart(2,'0'),s=String(remain%60).padStart(2,'0');timeEl.textContent=m+':'+s;modeEl.textContent=focus?'集中（25分）':'休憩（5分）';document.title=timeEl.textContent+' ポモドーロタイマー';}
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)();const o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();o.stop(c.currentTime+0.6);}catch(e){}}
+function tick(){remain--;if(remain<0){beep();focus=!focus;remain=focus?25*60:5*60;}render();}
+document.getElementById('start').onclick=()=>{if(!timer)timer=setInterval(tick,1000);};
+document.getElementById('pause').onclick=()=>{clearInterval(timer);timer=null;};
+document.getElementById('reset').onclick=()=>{clearInterval(timer);timer=null;focus=true;remain=25*60;render();};
+render();
+</script>
+</body></html>
